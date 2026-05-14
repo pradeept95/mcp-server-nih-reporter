@@ -19,3 +19,7 @@ secrets/
 # ignore scripts 
 scripts/
 .databricks
+
+
+run.az-e2.sh
+run.sh
