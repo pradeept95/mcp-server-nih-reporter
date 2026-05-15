@@ -30,6 +30,110 @@ def register_prompts(mcp):
 
             5. Use the returned information to answer the user's question."""
 
+    @mcp.prompt()
+    def topic_portfolio_overview() -> str:
+        """Create a scoped portfolio overview for an NIH research topic."""
+
+        return """Analyze an NIH grant portfolio with these user inputs:
+
+            - Research topic: {% research_topic %}
+            - Fiscal years (comma-separated): {% fiscal_years %}
+            - NIH institutes (optional, comma-separated): {% agencies %}
+            - Activity codes (optional, comma-separated): {% activity_codes %}
+            - Organization states (optional, comma-separated 2-letter codes): {% org_states %}
+            - Spending category topic (optional plain-English): {% spending_category_query %}
+
+            Steps:
+            1. If `spending_category_query` is provided, call `search_spending_categories` to find valid category IDs.
+            2. Build `search_params` using the provided filters plus `advanced_text_search` from `research_topic`.
+            3. Call `get_search_preview` first and refine filters if the result set is too broad.
+            4. Call `get_search_summary` for exact totals and complete distributions.
+            5. Return a concise portfolio summary including total projects, total funding, top institutes, top activity codes, and top organizations."""
+
+    @mcp.prompt()
+    def top_funding_leaders() -> str:
+        """Rank top-funded entities (PI, organization, institute, etc.) for a portfolio."""
+
+        return """Find top-funded entities for an NIH portfolio with these user inputs:
+
+            - Research topic: {% research_topic %}
+            - Fiscal years (comma-separated): {% fiscal_years %}
+            - NIH institutes (optional, comma-separated): {% agencies %}
+            - Group by: {% group_by %} (pi | org_name | agency_ic_admin | activity_code | org_state | funding_mechanism)
+            - Number of results: {% limit %}
+            - Spending category topic (optional plain-English): {% spending_category_query %}
+
+            Steps:
+            1. If `spending_category_query` is provided, call `search_spending_categories` to resolve numeric IDs.
+            2. Build `search_params` from inputs and run `get_search_preview` to validate scope.
+            3. Call `get_top_awarded` with `group_by` and `limit` for exact rankings.
+            4. Call `get_search_summary` for the same `search_params` to compute context totals.
+            5. Return a ranked table with funding totals, project counts, and each entity's share of total funding."""
+
+    @mcp.prompt()
+    def fiscal_year_activity_crosstab() -> str:
+        """Build a fiscal-year by activity-code cross-tab analysis."""
+
+        return """Create a fiscal-year by activity-code portfolio analysis using:
+
+            - Research topic: {% research_topic %}
+            - Fiscal years (comma-separated): {% fiscal_years %}
+            - NIH institutes (optional, comma-separated): {% agencies %}
+            - Metric to emphasize: {% metric %} (count | total_funding)
+            - Spending category topic (optional plain-English): {% spending_category_query %}
+
+            Steps:
+            1. Resolve spending category IDs with `search_spending_categories` if a spending topic is supplied.
+            2. Build `search_params` from topic and filters.
+            3. Call `get_portfolio_crosstab` with:
+               - `row_field`: "fiscal_year"
+               - `col_field`: "activity_code"
+            4. Optionally call `get_search_summary` to add exact grand totals.
+            5. Return a compact table and interpretation of how activity code mix changes by fiscal year."""
+
+    @mcp.prompt()
+    def project_drilldown_with_pagination() -> str:
+        """Retrieve project-level metadata at scale using paginated IDs."""
+
+        return """Retrieve detailed project metadata for a filtered NIH portfolio.
+
+            User inputs:
+            - Research topic: {% research_topic %}
+            - Fiscal years (comma-separated): {% fiscal_years %}
+            - NIH institutes (optional, comma-separated): {% agencies %}
+            - Maximum projects to retrieve: {% max_projects %}
+            - Page size (<=500): {% page_size %}
+            - Include fields (comma-separated IncludeField names): {% include_fields %}
+            - Spending category topic (optional plain-English): {% spending_category_query %}
+
+            Steps:
+            1. If needed, call `search_spending_categories` to convert the spending topic to category IDs.
+            2. Build `search_params`, then call `find_project_ids` with `offset=0` and the requested `page_size`.
+            3. Continue paging with `next_offset` until you collect `max_projects` IDs or run out of results.
+            4. Call `get_project_information` with collected project IDs and `include_fields`.
+            5. Return project-level results plus a short quality check (records returned vs requested)."""
+
+    @mcp.prompt()
+    def state_institute_funding_matrix() -> str:
+        """Compare NIH funding patterns across states and institutes."""
+
+        return """Compare NIH grant patterns across states and institutes using:
+
+            - Research topic: {% research_topic %}
+            - Fiscal years (comma-separated): {% fiscal_years %}
+            - States (optional, comma-separated 2-letter codes): {% org_states %}
+            - NIH institutes to include (optional, comma-separated): {% agencies %}
+            - Spending category topic (optional plain-English): {% spending_category_query %}
+
+            Steps:
+            1. Resolve spending category IDs with `search_spending_categories` when needed.
+            2. Build `search_params` from topic, years, states, and institutes.
+            3. Call `get_portfolio_crosstab` with:
+               - `row_field`: "org_state"
+               - `col_field`: "agency_ic_admin"
+            4. Call `get_top_awarded` with `group_by="org_state"` to rank states by total funding.
+            5. Return a matrix summary, top states, and notable institute concentration patterns."""
+
 #     @mcp.prompt()
 #     def rcdc_term_frequency(
 #         rcdc_terms: str,
@@ -150,4 +254,3 @@ def register_prompts(mcp):
 # | Fiscal Year | R01 | R21 | ... |
 # |-------------|-----|-----|-----|
 # | YYYY        | N   | N   | ... |"""
-
