@@ -39,12 +39,12 @@ def register_prompts(mcp):
 
         return dedent("""Analyze an NIH grant portfolio with these user inputs:
 
-            - Research topic: {% research_topic %}
-            - Fiscal years (comma-separated): {% fiscal_years %}
-            - NIH institutes (optional, comma-separated): {% agencies %}
-            - Activity codes (optional, comma-separated): {% activity_codes %}
-            - Organization states (optional, comma-separated 2-letter codes): {% org_states %}
-            - Spending category topic (optional plain-English): {% spending_category_query %}
+            - Research topic: {% <input name="research_topic" placeholder="e.g., stroke rehabilitation" /> %}
+            - Fiscal years (comma-separated): {% <input name="fiscal_years" placeholder="e.g., 2022,2023,2024" /> %}
+            - NIH institutes (optional, comma-separated): {% <input name="agencies" placeholder="e.g., NINDS,NIAID" /> %}
+            - Activity codes (optional, comma-separated): {% <input name="activity_codes" placeholder="e.g., R01,U01,F32" /> %}
+            - Organization states (optional, comma-separated 2-letter codes): {% <input name="org_states" placeholder="e.g., MD,CA,MA" /> %}
+            - Spending category topic (optional plain-English): {% <input name="spending_category_query" placeholder="e.g., chronic pain" /> %}
 
             Steps:
             1. If `spending_category_query` is provided, call `search_spending_categories` to find valid category IDs.
@@ -59,12 +59,12 @@ def register_prompts(mcp):
 
         return dedent("""Find top-funded entities for an NIH portfolio with these user inputs:
 
-            - Research topic: {% research_topic %}
-            - Fiscal years (comma-separated): {% fiscal_years %}
-            - NIH institutes (optional, comma-separated): {% agencies %}
-            - Group by: {% group_by %} (pi | org_name | agency_ic_admin | activity_code | org_state | funding_mechanism)
-            - Number of results: {% limit %}
-            - Spending category topic (optional plain-English): {% spending_category_query %}
+            - Research topic: {% <input name="research_topic" placeholder="e.g., multiple sclerosis" /> %}
+            - Fiscal years (comma-separated): {% <input name="fiscal_years" placeholder="e.g., 2021,2022,2023,2024" /> %}
+            - NIH institutes (optional, comma-separated): {% <input name="agencies" placeholder="e.g., NINDS,NCI" /> %}
+            - Group by: {% <select name="group_by"><option value="pi">pi</option><option value="org_name">org_name</option><option value="agency_ic_admin">agency_ic_admin</option><option value="activity_code">activity_code</option><option value="org_state">org_state</option><option value="funding_mechanism">funding_mechanism</option></select> %}
+            - Number of results: {% <input name="limit" type="number" value="15" placeholder="15" /> %}
+            - Spending category topic (optional plain-English): {% <input name="spending_category_query" placeholder="e.g., neurodegeneration" /> %}
 
             Steps:
             1. If `spending_category_query` is provided, call `search_spending_categories` to resolve numeric IDs.
@@ -79,11 +79,11 @@ def register_prompts(mcp):
 
         return dedent("""Create a fiscal-year by activity-code portfolio analysis using:
 
-            - Research topic: {% research_topic %}
-            - Fiscal years (comma-separated): {% fiscal_years %}
-            - NIH institutes (optional, comma-separated): {% agencies %}
-            - Metric to emphasize: {% metric %} (count | total_funding)
-            - Spending category topic (optional plain-English): {% spending_category_query %}
+            - Research topic: {% <input name="research_topic" placeholder="e.g., traumatic brain injury" /> %}
+            - Fiscal years (comma-separated): {% <input name="fiscal_years" placeholder="e.g., 2020,2021,2022,2023,2024" /> %}
+            - NIH institutes (optional, comma-separated): {% <input name="agencies" placeholder="e.g., NINDS" /> %}
+            - Metric to emphasize: {% <select name="metric"><option value="count">count</option><option value="total_funding">total_funding</option></select> %}
+            - Spending category topic (optional plain-English): {% <input name="spending_category_query" placeholder="e.g., epilepsy" /> %}
 
             Steps:
             1. Resolve spending category IDs with `search_spending_categories` if a spending topic is supplied.
@@ -101,13 +101,13 @@ def register_prompts(mcp):
         return dedent("""Retrieve detailed project metadata for a filtered NIH portfolio.
 
             User inputs:
-            - Research topic: {% research_topic %}
-            - Fiscal years (comma-separated): {% fiscal_years %}
-            - NIH institutes (optional, comma-separated): {% agencies %}
-            - Maximum projects to retrieve: {% max_projects %}
-            - Page size (<=500): {% page_size %}
-            - Include fields (comma-separated IncludeField names): {% include_fields %}
-            - Spending category topic (optional plain-English): {% spending_category_query %}
+            - Research topic: {% <input name="research_topic" placeholder="e.g., ALS biomarker discovery" /> %}
+            - Fiscal years (comma-separated): {% <input name="fiscal_years" placeholder="e.g., 2022,2023,2024" /> %}
+            - NIH institutes (optional, comma-separated): {% <input name="agencies" placeholder="e.g., NINDS,NIA" /> %}
+            - Maximum projects to retrieve: {% <input name="max_projects" type="number" value="300" placeholder="300" /> %}
+            - Page size (<=500): {% <input name="page_size" type="number" value="100" placeholder="100" /> %}
+            - Include fields (comma-separated IncludeField names): {% <textarea name="include_fields" placeholder="PROJECT_NUM,PROJECT_TITLE,CONTACT_PI_NAME,AWARD_AMOUNT,FISCAL_YEAR,ACTIVITY_CODE,AGENCY_IC_ADMIN,ORG_NAME"></textarea> %}
+            - Spending category topic (optional plain-English): {% <input name="spending_category_query" placeholder="e.g., motor neuron disease" /> %}
 
             Steps:
             1. If needed, call `search_spending_categories` to convert the spending topic to category IDs.
@@ -122,11 +122,11 @@ def register_prompts(mcp):
 
         return dedent("""Compare NIH grant patterns across states and institutes using:
 
-            - Research topic: {% research_topic %}
-            - Fiscal years (comma-separated): {% fiscal_years %}
-            - States (optional, comma-separated 2-letter codes): {% org_states %}
-            - NIH institutes to include (optional, comma-separated): {% agencies %}
-            - Spending category topic (optional plain-English): {% spending_category_query %}
+            - Research topic: {% <input name="research_topic" placeholder="e.g., Parkinson's disease" /> %}
+            - Fiscal years (comma-separated): {% <input name="fiscal_years" placeholder="e.g., 2021,2022,2023,2024" /> %}
+            - States (optional, comma-separated 2-letter codes): {% <input name="org_states" placeholder="e.g., CA,NY,MD,TX" /> %}
+            - NIH institutes to include (optional, comma-separated): {% <input name="agencies" placeholder="e.g., NINDS,NIA,NIAID" /> %}
+            - Spending category topic (optional plain-English): {% <input name="spending_category_query" placeholder="e.g., movement disorders" /> %}
 
             Steps:
             1. Resolve spending category IDs with `search_spending_categories` when needed.
