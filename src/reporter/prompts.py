@@ -137,6 +137,26 @@ def register_prompts(mcp):
             4. Call `get_top_awarded` with `group_by="org_state"` to rank states by total funding.
             5. Return a matrix summary, top states, and notable institute concentration patterns.""")
 
+    @mcp.prompt()
+    def grant_details_by_full_grant_number() -> str:
+        """Retrieve and attach NIH grant details using full grant number(s)."""
+
+        return dedent("""Retrieve NIH grant details by full NIH grant number.
+
+            User inputs:
+            - Full grant number(s), comma-separated: {% <textarea name="project_nums" placeholder="e.g., 1R01NS123456-01A1, 5U01CA987654-03"></textarea> %}
+            - Include fields (comma-separated IncludeField names): {% <textarea name="include_fields" placeholder="PROJECT_NUM,PROJECT_TITLE,CONTACT_PI_NAME,ORGANIZATION,AGENCY_IC_ADMIN,ACTIVITY_CODE,FISCAL_YEAR,AWARD_AMOUNT,PROJECT_START_DATE,PROJECT_END_DATE"></textarea> %}
+            - Output format: {% <select name="output_format"><option value="summary">summary</option><option value="table">table</option><option value="json">json</option></select> %}
+
+            Steps:
+            1. Parse `project_nums` into a list by splitting on commas and trimming whitespace.
+            2. Parse `include_fields` into a list of IncludeField names.
+            3. Call `get_project_information` with:
+               - `project_ids`: parsed full grant numbers
+               - `include_fields`: parsed field list
+            4. If some requested grant numbers are not found, explicitly list those missing IDs.
+            5. Present the result in the requested `output_format` and include a short key-findings summary.""")
+
 #     @mcp.prompt()
 #     def rcdc_term_frequency(
 #         rcdc_terms: str,
