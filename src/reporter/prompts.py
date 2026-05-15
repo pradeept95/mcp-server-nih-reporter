@@ -71,7 +71,7 @@ def register_prompts(mcp):
             2. Build `search_params` from inputs and run `get_search_preview` to validate scope.
             3. Call `get_top_awarded` with `group_by` and `limit` for exact rankings.
             4. Call `get_search_summary` for the same `search_params` to compute context totals.
-            5. Return a ranked table with funding totals, project counts, and each entity's share of total funding."""
+            5. Return a ranked table with funding totals, project counts, and each entity's share of total funding.""")
 
     @mcp.prompt()
     def fiscal_year_activity_crosstab() -> str:
