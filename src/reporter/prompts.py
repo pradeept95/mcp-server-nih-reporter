@@ -1,10 +1,13 @@
+from textwrap import dedent
+
+
 def register_prompts(mcp):
 
     @mcp.prompt()
     def project_information_search() -> str:
         """Use this prompt to answer questions about the information of NIH-funded research projects."""
 
-        return f"""Please help me do a summary analysis of NIH research grants. Follow these steps:
+        return dedent(f"""Please help me do a summary analysis of NIH research grants. Follow these steps:
 
             1. Start with get_search_preview to get a quick preview of matching projects (samples first 500)
                - Returns total count and key statistics (year, institute, activity code, organization, funding mechanism, active status, award stats, top PIs)
@@ -28,13 +31,13 @@ def register_prompts(mcp):
                - For grant type questions: ACTIVITY_CODE, FUNDING_MECHANISM, AGENCY_IC_ADMIN
                - Always include PROJECT_NUM for reference
 
-            5. Use the returned information to answer the user's question."""
+            5. Use the returned information to answer the user's question.""")
 
     @mcp.prompt()
     def topic_portfolio_overview() -> str:
         """Create a scoped portfolio overview for an NIH research topic."""
 
-        return """Analyze an NIH grant portfolio with these user inputs:
+        return dedent("""Analyze an NIH grant portfolio with these user inputs:
 
             - Research topic: {% research_topic %}
             - Fiscal years (comma-separated): {% fiscal_years %}
@@ -48,13 +51,13 @@ def register_prompts(mcp):
             2. Build `search_params` using the provided filters plus `advanced_text_search` from `research_topic`.
             3. Call `get_search_preview` first and refine filters if the result set is too broad.
             4. Call `get_search_summary` for exact totals and complete distributions.
-            5. Return a concise portfolio summary including total projects, total funding, top institutes, top activity codes, and top organizations."""
+            5. Return a concise portfolio summary including total projects, total funding, top institutes, top activity codes, and top organizations.""")
 
     @mcp.prompt()
     def top_funding_leaders() -> str:
         """Rank top-funded entities (PI, organization, institute, etc.) for a portfolio."""
 
-        return """Find top-funded entities for an NIH portfolio with these user inputs:
+        return dedent("""Find top-funded entities for an NIH portfolio with these user inputs:
 
             - Research topic: {% research_topic %}
             - Fiscal years (comma-separated): {% fiscal_years %}
@@ -74,7 +77,7 @@ def register_prompts(mcp):
     def fiscal_year_activity_crosstab() -> str:
         """Build a fiscal-year by activity-code cross-tab analysis."""
 
-        return """Create a fiscal-year by activity-code portfolio analysis using:
+        return dedent("""Create a fiscal-year by activity-code portfolio analysis using:
 
             - Research topic: {% research_topic %}
             - Fiscal years (comma-separated): {% fiscal_years %}
@@ -89,13 +92,13 @@ def register_prompts(mcp):
                - `row_field`: "fiscal_year"
                - `col_field`: "activity_code"
             4. Optionally call `get_search_summary` to add exact grand totals.
-            5. Return a compact table and interpretation of how activity code mix changes by fiscal year."""
+            5. Return a compact table and interpretation of how activity code mix changes by fiscal year.""")
 
     @mcp.prompt()
     def project_drilldown_with_pagination() -> str:
         """Retrieve project-level metadata at scale using paginated IDs."""
 
-        return """Retrieve detailed project metadata for a filtered NIH portfolio.
+        return dedent("""Retrieve detailed project metadata for a filtered NIH portfolio.
 
             User inputs:
             - Research topic: {% research_topic %}
@@ -111,13 +114,13 @@ def register_prompts(mcp):
             2. Build `search_params`, then call `find_project_ids` with `offset=0` and the requested `page_size`.
             3. Continue paging with `next_offset` until you collect `max_projects` IDs or run out of results.
             4. Call `get_project_information` with collected project IDs and `include_fields`.
-            5. Return project-level results plus a short quality check (records returned vs requested)."""
+            5. Return project-level results plus a short quality check (records returned vs requested).""")
 
     @mcp.prompt()
     def state_institute_funding_matrix() -> str:
         """Compare NIH funding patterns across states and institutes."""
 
-        return """Compare NIH grant patterns across states and institutes using:
+        return dedent("""Compare NIH grant patterns across states and institutes using:
 
             - Research topic: {% research_topic %}
             - Fiscal years (comma-separated): {% fiscal_years %}
@@ -132,7 +135,7 @@ def register_prompts(mcp):
                - `row_field`: "org_state"
                - `col_field`: "agency_ic_admin"
             4. Call `get_top_awarded` with `group_by="org_state"` to rank states by total funding.
-            5. Return a matrix summary, top states, and notable institute concentration patterns."""
+            5. Return a matrix summary, top states, and notable institute concentration patterns.""")
 
 #     @mcp.prompt()
 #     def rcdc_term_frequency(
