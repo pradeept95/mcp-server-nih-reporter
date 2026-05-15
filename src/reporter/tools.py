@@ -1,4 +1,5 @@
 from typing import List
+import json
 from reporter.utils import get_all_responses, get_initial_response, get_project_distributions, build_crosstab, DIMENSION_FIELDS, paged_query
 from reporter.models import SearchParams, ProjectNum, IncludeField, parse_include_fields
 from reporter.models.spending_categories import (
@@ -10,6 +11,53 @@ from prefab_ui.app import PrefabApp
 from prefab_ui.components import Column, Heading, DataTable, DataTableColumn
 
 def register_tools(mcp):
+    @mcp.resource("nih-reporter://grant-details/{project_num}")
+    async def grant_details_resource(project_num: str) -> str:
+        """
+        Resource template that returns grant details for a full NIH grant number.
+
+        Example URI:
+            nih-reporter://grant-details/1R01NS123456-01A1
+        """
+        normalized_project_num = (project_num or "").strip().upper()
+        if not normalized_project_num:
+            return "Missing project number. Provide a full NIH grant number in the resource URI."
+
+        search_params = SearchParams(
+            project_nums=[ProjectNum(project_num=normalized_project_num)]
+        )
+        include_fields = [
+            IncludeField.PROJECT_NUM.value,
+            IncludeField.PROJECT_TITLE.value,
+            IncludeField.CONTACT_PI_NAME.value,
+            IncludeField.ORGANIZATION.value,
+            IncludeField.AGENCY_IC_ADMIN.value,
+            IncludeField.ACTIVITY_CODE.value,
+            IncludeField.FISCAL_YEAR.value,
+            IncludeField.AWARD_AMOUNT.value,
+            IncludeField.PROJECT_START_DATE.value,
+            IncludeField.PROJECT_END_DATE.value,
+            IncludeField.PROJECT_DETAIL_URL.value,
+        ]
+
+        response = await get_all_responses(search_params, include_fields)
+        results = response.get("results", []) if isinstance(response, dict) else []
+        if not results:
+            return (
+                f"No grant found for project number '{normalized_project_num}'. "
+                "Please verify the full NIH grant number."
+            )
+
+        return json.dumps(
+            {
+                "project_num": normalized_project_num,
+                "count": len(results),
+                "results": results,
+            },
+            indent=2,
+            default=str,
+        )
+
     @mcp.tool()
     async def search_spending_categories(
         query: str,
@@ -455,4 +503,3 @@ def register_tools(mcp):
                 )
 
         return app
-
